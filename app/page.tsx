@@ -1,0 +1,109 @@
+'use client';
+import Script from 'next/script';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Footer from '@/components/Footer';
+import RequestForms from '@/components/RequestForms';
+import { quote, inr, type Pricing } from '@/lib/pricing';
+import { range, todayIST, addDays, dayLabel } from '@/lib/time';
+
+const SPORTS = [['Cricket', '/brand/cricket-ball.webp'], ['Football', '/brand/football.webp']];
+
+export default function Home() {
+  const router = useRouter();
+  const [sport, setSport] = useState('Cricket');
+  const [date, setDate] = useState(todayIST());
+  const [dur, setDur] = useState(1);
+  const [start, setStart] = useState<number | null>(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [slots, setSlots] = useState<{ h: number; free: boolean }[]>([]);
+  const [pricing, setPricing] = useState<Pricing | null>(null);
+  const [maxDays, setMaxDays] = useState(7);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    setStart(null);
+    fetch(`/api/availability?date=${date}&duration=${dur}`).then((r) => r.json()).then((d) => {
+      setSlots(d.slots || []); setPricing(d.pricing); if (d.hours) setMaxDays(d.hours.max_days_ahead);
+    });
+  }, [date, dur]);
+
+  const q = pricing && start !== null ? quote(pricing, start, dur) : null;
+  const dates = Array.from({ length: maxDays }, (_, i) => addDays(todayIST(), i));
+  const ready = !!q && name.trim().length > 0 && phone.replace(/\D/g, '').length >= 10 && !busy;
+
+  async function pay() {
+    setBusy(true); setMsg('');
+    const res = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone, sport, date, start, duration: dur }) });
+    const d = await res.json();
+    if (!res.ok) { setMsg(d.error || 'Something went wrong.'); setBusy(false); if (res.status === 409) setDate((x) => x + ''); return; }
+    const rz = new (window as any).Razorpay({
+      key: d.key, amount: d.amount, currency: 'INR', order_id: d.order_id, name: 'Cricket Adda',
+      description: `${sport}, ${date}`, prefill: { name: d.name, contact: d.phone }, theme: { color: '#6BDB00' },
+      handler: () => router.push(`/booking/${d.booking_id}`),
+      modal: { ondismiss: () => { setBusy(false); setMsg('Payment not completed. Your slot is held for a few minutes, so you can try again.'); } },
+    });
+    rz.open();
+  }
+
+  return (
+    <div className="wrap">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      <div className="top"><div className="brand">Cricket Adda Turf</div></div>
+      <div className="hero">
+        <img className="hbg" alt="" src="/brand/hero.webp" srcSet="/brand/hero.webp 1080w, /brand/hero@2x.webp 2160w" sizes="100vw" />
+        <img className="logo" alt="Cricket Adda" src="/brand/logo.webp" />
+      </div>
+
+      <div className="panel"><h1>Book your <span>slot</span></h1>
+        <p style={{ margin: '6px 80px 0 0' }}>Open every day, 6 PM to 1 AM. One pitch, cricket or football.</p></div>
+
+      <h2><img alt="" src="/brand/cricket-ball.webp" />Sport</h2>
+      <div className="row nw">
+        {SPORTS.map(([s, img]) => (
+          <button key={s} className={`chip sp ${sport === s ? 'on' : ''}`} onClick={() => setSport(s)}>
+            <img alt="" src={img} /><span>{s}<small>{pricing ? inr(pricing.night_rate) : '₹1,000'} per hour</small></span>
+          </button>
+        ))}
+      </div>
+      {pricing && <p className="mute" style={{ marginTop: 6 }}>Daytime hours are {inr(pricing.day_rate)} per hour. Book {pricing.discount_min_hours} hours or more and get {pricing.discount_percent}% off.</p>}
+
+      <h2>Date</h2>
+      <div className="dates">{dates.map((d) => (
+        <button key={d} className={`chip ${date === d ? 'on' : ''}`} onClick={() => setDate(d)}>{dayLabel(d).split(' ')[0]}<br />{dayLabel(d).split(' ')[1]}</button>
+      ))}</div>
+
+      <h2>How long</h2>
+      <div className="stepper">
+        <button aria-label="Less time" onClick={() => setDur(Math.max(1, dur - 1))}>−</button>
+        <b>{dur} hr{dur > 1 ? 's' : ''}</b>
+        <button aria-label="More time" onClick={() => setDur(Math.min(5, dur + 1))}>+</button>
+      </div>
+
+      <h2>Pick a start time</h2>
+      <div className="slots">{slots.map((s) => (
+        <button key={s.h} className={`slot ${start === s.h ? 'on' : ''}`} disabled={!s.free} onClick={() => setStart(s.h)}>{range(s.h, dur)}</button>
+      ))}</div>
+      {slots.length === 0 && <p className="mute">No slots on this date.</p>}
+
+      {q && (
+        <div className="card" style={{ marginTop: 14 }}>
+          <div className="kv"><span>{dur} hr × {sport}</span><span>{inr(q.subtotal)}</span></div>
+          {q.discount > 0 && <div className="kv ok"><span>{pricing!.discount_percent}% long-session discount</span><span>− {inr(q.discount)}</span></div>}
+          <div className="kv t"><span>Total</span><span>{inr(q.total)}</span></div>
+        </div>
+      )}
+
+      <h2>Your details</h2>
+      <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      <input placeholder="Phone number" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+      <button className="btn" disabled={!ready} onClick={pay}>{q ? `Pay ${inr(q.total)}` : 'Pick a time to continue'}</button>
+      {msg && <p className="err" style={{ marginTop: 8 }}>{msg}</p>}
+
+      <RequestForms />
+      <Footer />
+    </div>
+  );
+}
