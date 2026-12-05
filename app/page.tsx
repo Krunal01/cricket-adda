@@ -25,9 +25,16 @@ export default function Home() {
 
   useEffect(() => {
     setStart(null);
-    fetch(`/api/availability?date=${date}&duration=${dur}`).then((r) => r.json()).then((d) => {
-      setSlots(d.slots || []); setPricing(d.pricing); if (d.hours) setMaxDays(d.hours.max_days_ahead);
-    });
+    fetch(`/api/availability?date=${date}&duration=${dur}`)
+      .then(async (r) => {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then((d) => {
+        if (!d) return;
+        setSlots(d.slots || []); setPricing(d.pricing); if (d.hours) setMaxDays(d.hours.max_days_ahead);
+      })
+      .catch(() => { });
   }, [date, dur]);
 
   const q = pricing && start !== null ? quote(pricing, start, dur) : null;
