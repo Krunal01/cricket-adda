@@ -4,6 +4,7 @@ export type Hours = { open: number; close: number; max_days_ahead: number; hold_
 export async function getSettings() {
   const { data, error } = await db().from('settings').select('key,value');
   if (error) throw new Error(`Supabase settings error: ${error.message}`);
+  console.log(error);
   const m: any = {};
   data?.forEach((r) => (m[r.key] = r.value));
   if (!m.hours || !m.pricing) throw new Error(`Settings rows missing (found keys: ${Object.keys(m).join(', ') || 'none'})`);
