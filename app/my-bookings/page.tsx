@@ -147,7 +147,7 @@ export default function MyBookings() {
             autoComplete="tel"
           />
           <button className="btn" type="submit" disabled={loading}>
-            {loading ? 'Searching…' : 'Find bookings'}
+            {loading ? <><span className="spin" />Searching…</> : 'Find bookings'}
           </button>
         </form>
         {err && <p className="err" style={{ marginTop: 10 }}>{err}</p>}

@@ -1,6 +1,7 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const archivo = Archivo({ subsets: ['latin'], weight: ['400', '600', '700', '800', '900'], style: ['normal', 'italic'], variable: '--font' });
 const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#04100A', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return (<html lang="en" className={archivo.variable}><body>{children}</body></html>);
+  return (<html lang="en" className={archivo.variable}><body><ThemeToggle />{children}</body></html>);
 }

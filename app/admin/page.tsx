@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import AdminTabs from '@/components/AdminTabs';
+import LoadingLink from '@/components/LoadingLink';
 import CodeCheck from '@/components/CodeCheck';
 import { requireAdmin } from '@/lib/auth';
 import { monthStats } from '@/lib/revenue';
@@ -19,7 +20,7 @@ export default async function Overview() {
           <h2>This month</h2>
           <div className="card"><div className="big">{inr(r.total)}</div>
             <p className="mute">{r.rows.length} bookings · {r.hours} hours played</p>
-            <Link className="btn sm alt" style={{ marginTop: 10 }} href="/admin/revenue">Revenue details</Link></div>
+            <LoadingLink className="btn sm alt" style={{ marginTop: 10 }} href="/admin/revenue">Revenue details</LoadingLink></div>
         </>
       )}
       <h2>Check a booking</h2>
