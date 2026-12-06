@@ -58,7 +58,10 @@ export default function Home() {
   return (
     <div className="wrap">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <div className="top"><div className="brand">Cricket Adda Turf</div></div>
+      <div className="top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="brand">Cricket Adda Turf</div>
+        <a className="btn sm alt" href="/my-bookings">My Bookings</a>
+      </div>
       <div className="hero">
         <img className="hbg" alt="" src="/brand/hero.webp" srcSet="/brand/hero.webp 1080w, /brand/hero@2x.webp 2160w" sizes="100vw" />
         <img className="logo" alt="Cricket Adda" src="/brand/logo.webp" />
