@@ -109,6 +109,7 @@ export default function Booking({ params }: { params: { id: string } }) {
               </button>
             </div>
             <p className="mute">Show this code at the turf. It works once. Take a screenshot to keep it.</p>
+            <p className="mute" style={{ fontSize: 12, marginTop: 4 }}>Note: This slot is not valid after the booking date and time.</p>
             {b.status === 'used' && <p className="err" style={{ marginTop: 8 }}>This code has already been used.</p>}
             <a className="btn" style={{ marginTop: 12 }} href="/">Return to homepage</a>
           </>

@@ -10,9 +10,23 @@ export default function MyBookings() {
   const [customer, setCustomer] = useState('');
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyCode = async (b: any) => {
+    if (!b?.code) return;
+    try {
+      await navigator.clipboard.writeText(b.code);
+      setCopiedId(b.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {}
+  };
 
   const search = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!phone.trim()) {
+      setErr('Please enter your phone number.');
+      return;
+    }
     const clean = phone.replace(/\D/g, '').slice(-10);
     if (clean.length !== 10) {
       setErr('Enter a valid 10-digit phone number.');
@@ -124,7 +138,7 @@ export default function MyBookings() {
         <div style={{ marginTop: 14 }}>
           {bookings.length === 0 ? (
             <div className="card">
-              <p className="mute" style={{ margin: 0 }}>No bookings found for this phone number.</p>
+              <p className="mute" style={{ margin: 0 }}>No upcoming slots are booked with this phone number.</p>
             </div>
           ) : (
             bookings.map((b) => {
@@ -153,9 +167,47 @@ export default function MyBookings() {
                         {b.code}
                       </span>
                       <div className="row" style={{ gap: 8 }}>
-                        <a className="btn sm alt" href={`/booking/${b.id}`}>View</a>
-                        <button type="button" className="btn sm alt" onClick={() => downloadSlip(b)}>
-                          Download slip
+                        <button
+                          type="button"
+                          className="btn sm alt icon-btn"
+                          onClick={() => copyCode(b)}
+                          aria-label="Copy code"
+                          title={copiedId === b.id ? 'Copied!' : 'Copy code'}
+                        >
+                          {copiedId === b.id ? (
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          ) : (
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                          )}
+                        </button>
+                        <a
+                          className="btn sm alt icon-btn"
+                          href={`/booking/${b.id}`}
+                          aria-label="View booking"
+                          title="View booking"
+                        >
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </a>
+                        <button
+                          type="button"
+                          className="btn sm alt icon-btn"
+                          onClick={() => downloadSlip(b)}
+                          aria-label="Download slip"
+                          title="Download slip"
+                        >
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                          </svg>
                         </button>
                       </div>
                     </div>
