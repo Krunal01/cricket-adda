@@ -18,7 +18,7 @@ export default function MyBookings() {
       await navigator.clipboard.writeText(b.code);
       setCopiedId(b.id);
       setTimeout(() => setCopiedId(null), 2000);
-    } catch {}
+    } catch { }
   };
 
   const search = async (e: React.FormEvent) => {
@@ -84,7 +84,12 @@ export default function MyBookings() {
     ctx.fillStyle = '#c5d6cb';
     ctx.font = '22px sans-serif';
     const timeText = range(hour < 6 ? hour + 24 : hour, b.duration_hours);
-    ctx.fillText(`${b.sports?.name || 'Slot'} · ${b.business_date} · ${timeText}`, 48, 174);
+    const dateText = new Date(`${b.business_date}T00:00:00`).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    ctx.fillText(`${b.sports?.name || 'Slot'} · ${dateText} · Time: ${timeText}`, 48, 174);
     ctx.fillText(`Amount Paid: ${inr(b.amount)}`, 48, 210);
 
     ctx.fillStyle = '#0f2619';
@@ -101,7 +106,9 @@ export default function MyBookings() {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#9fb3a7';
     ctx.font = '18px sans-serif';
-    ctx.fillText('Show this code at the turf. It works once.', 48, 405);
+    ctx.fillText('Show this code at the turf. It works once.', 48, 395);
+    ctx.font = '15px sans-serif';
+    ctx.fillText('Note: This slot is not valid after the booking date and time.', 48, 422);
 
     const link = document.createElement('a');
     link.download = `cricket-adda-${b.code}.png`;
@@ -117,14 +124,26 @@ export default function MyBookings() {
       </div>
 
       <div className="card" style={{ marginTop: 14 }}>
-        <h2 style={{ marginTop: 0 }}>My Bookings</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <a href="/" aria-label="Back to homepage" title="Back to homepage" style={{ display: 'inline-flex', color: 'var(--lime)' }}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </a>
+          <h2 style={{ margin: 0 }}>My Bookings</h2>
+        </div>
         <p className="mute" style={{ marginBottom: 12 }}>Enter your 10-digit phone number to view your bookings.</p>
         <form onSubmit={search}>
           <input
             placeholder="Phone number"
             inputMode="tel"
+            autoFocus
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              if (err) setErr('');
+            }}
             autoComplete="tel"
           />
           <button className="btn" type="submit" disabled={loading}>
@@ -150,16 +169,21 @@ export default function MyBookings() {
                 })
               );
               const timeText = range(hour < 6 ? hour + 24 : hour, b.duration_hours);
+              const dateText = new Date(`${b.business_date}T00:00:00`).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              });
               const isConfirmed = b.status === 'confirmed' || b.status === 'used';
 
               return (
                 <div className="card" key={b.id} style={{ marginTop: 10 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <b>{b.sports?.name || 'Slot'} · {b.business_date}</b>
+                    <b>{b.sports?.name || 'Slot'} · {dateText}</b>
                     <span className="tag">{b.status}</span>
                   </div>
                   <p className="mute" style={{ margin: '6px 0' }}>
-                    {timeText} · {inr(b.amount)}
+                    Time: {timeText} · {inr(b.amount)}
                   </p>
                   {isConfirmed && b.code && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>

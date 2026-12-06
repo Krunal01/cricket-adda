@@ -44,7 +44,12 @@ export default function Booking({ params }: { params: { id: string } }) {
     ctx.fillStyle = '#c5d6cb';
     ctx.font = '22px sans-serif';
     const timeText = range(hour < 6 ? hour + 24 : hour, b.duration_hours);
-    ctx.fillText(`${b.sports?.name || 'Slot'} · ${b.business_date} · ${timeText}`, 48, 174);
+    const dateText = new Date(`${b.business_date}T00:00:00`).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    ctx.fillText(`${b.sports?.name || 'Slot'} · ${dateText} · Time: ${timeText}`, 48, 174);
     ctx.fillText(`Amount Paid: ${inr(b.amount)}`, 48, 210);
 
     ctx.fillStyle = '#0f2619';
@@ -61,7 +66,9 @@ export default function Booking({ params }: { params: { id: string } }) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#9fb3a7';
     ctx.font = '18px sans-serif';
-    ctx.fillText('Show this code at the turf. It works once.', 48, 405);
+    ctx.fillText('Show this code at the turf. It works once.', 48, 395);
+    ctx.font = '15px sans-serif';
+    ctx.fillText('Note: This slot is not valid after the booking date and time.', 48, 422);
 
     const link = document.createElement('a');
     link.download = `cricket-adda-${b.code}.png`;
@@ -98,7 +105,9 @@ export default function Booking({ params }: { params: { id: string } }) {
         {ok && (
           <>
             <h2 style={{ marginTop: 0 }}>Booking confirmed</h2>
-            <p className="mute">{b.sports?.name}, {b.business_date}, {range(hour < 6 ? hour + 24 : hour, b.duration_hours)} · {inr(b.amount)} paid</p>
+            <p className="mute">
+              {b.sports?.name}, {new Date(`${b.business_date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, Time: {range(hour < 6 ? hour + 24 : hour, b.duration_hours)} · {inr(b.amount)} paid
+            </p>
             <div className="code">{b.code}</div>
             <div className="row" style={{ marginTop: 10 }}>
               <button type="button" className="btn sm alt" onClick={copyCode}>
