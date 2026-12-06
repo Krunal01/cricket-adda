@@ -15,7 +15,7 @@ export async function notify(phone: string, template: string, vars: (string | nu
         body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template',
           template: { name: template, language: { code: 'en' }, components: [{ type: 'body', parameters: v.map((text) => ({ type: 'text', text })) }] } }),
       });
-      if (r.ok) { status = 'sent'; channel = 'whatsapp'; } else status = 'failed';
+      if (r.ok) { status = 'sent'; channel = 'whatsapp'; } else { status = 'failed'; console.error('WhatsApp API error:', r.status, await r.text()); }
     }
     const tid = process.env['MSG91_TEMPLATE_' + template.toUpperCase()];
     if (status !== 'sent' && process.env.MSG91_AUTH_KEY && tid) {
