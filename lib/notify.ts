@@ -13,7 +13,7 @@ export async function notify(phone: string, template: string, vars: (string | nu
       const r = await fetch(`https://graph.facebook.com/v20.0/${process.env.WHATSAPP_PHONE_ID}/messages`, {
         method: 'POST', headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template',
-          template: { name: template, language: { code: 'en' }, components: [{ type: 'body', parameters: v.map((text) => ({ type: 'text', text })) }] } }),
+          template: { name: template, language: { code: process.env.WHATSAPP_TEMPLATE_LANG || 'en_US' }, components: [{ type: 'body', parameters: v.map((text) => ({ type: 'text', text })) }] } }),
       });
       if (r.ok) { status = 'sent'; channel = 'whatsapp'; } else { status = 'failed'; console.error('WhatsApp API error:', r.status, await r.text()); }
     }
