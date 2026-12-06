@@ -7,6 +7,16 @@ import { range } from '@/lib/time';
 export default function Booking({ params }: { params: { id: string } }) {
   const [b, setB] = useState<any>(null);
   const [tries, setTries] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  const copyCode = async () => {
+    if (!b?.code) return;
+    try {
+      await navigator.clipboard.writeText(b.code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { }
+  };
 
   // The code appears only after Razorpay confirms the payment to our server, so we check every few seconds.
   useEffect(() => {
@@ -39,8 +49,12 @@ export default function Booking({ params }: { params: { id: string } }) {
             <h2 style={{ marginTop: 0 }}>Booking confirmed</h2>
             <p className="mute">{b.sports?.name}, {b.business_date}, {range(hour < 6 ? hour + 24 : hour, b.duration_hours)} · {inr(b.amount)} paid</p>
             <div className="code">{b.code}</div>
+            <button type="button" className="btn sm alt" style={{ marginTop: 10 }} onClick={copyCode}>
+              {copied ? 'Copied!' : 'Copy code'}
+            </button>
             <p className="mute">Show this code at the turf. It works once. Take a screenshot to keep it.</p>
             {b.status === 'used' && <p className="err" style={{ marginTop: 8 }}>This code has already been used.</p>}
+            <a className="btn" style={{ marginTop: 12 }} href="/">Return to homepage</a>
           </>
         )}
         {b && ['expired', 'cancelled', 'refunded'].includes(b.status) && (
