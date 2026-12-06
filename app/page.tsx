@@ -21,10 +21,12 @@ export default function Home() {
   const [pricing, setPricing] = useState<Pricing | null>(null);
   const [maxDays, setMaxDays] = useState(7);
   const [busy, setBusy] = useState(false);
+  const [slotsLoading, setSlotsLoading] = useState(false);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
     setStart(null);
+    setSlotsLoading(true);
     fetch(`/api/availability?date=${date}&duration=${dur}`)
       .then(async (r) => {
         if (!r.ok) return null;
@@ -34,7 +36,8 @@ export default function Home() {
         if (!d) return;
         setSlots(d.slots || []); setPricing(d.pricing); if (d.hours) setMaxDays(d.hours.max_days_ahead);
       })
-      .catch(() => { });
+      .catch(() => { })
+      .finally(() => setSlotsLoading(false));
   }, [date, dur]);
 
   const q = pricing && start !== null ? quote(pricing, start, dur) : null;
@@ -82,7 +85,9 @@ export default function Home() {
 
       <h2>Date</h2>
       <div className="dates">{dates.map((d) => (
-        <button key={d} className={`chip ${date === d ? 'on' : ''}`} onClick={() => setDate(d)}>{dayLabel(d).split(' ')[0]}<br />{dayLabel(d).split(' ')[1]}</button>
+        <button key={d} className={`chip ${date === d ? 'on' : ''}`} onClick={() => setDate(d)}>
+          {slotsLoading && date === d ? <span className="spin" style={{ marginRight: 0 }} /> : <>{dayLabel(d).split(' ')[0]}<br />{dayLabel(d).split(' ')[1]}</>}
+        </button>
       ))}</div>
 
       <h2>How long</h2>
@@ -109,7 +114,9 @@ export default function Home() {
       <h2>Your details</h2>
       <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
       <input placeholder="Phone number" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
-      <button className="btn" disabled={!ready} onClick={pay}>{q ? `Pay ${inr(q.total)}` : 'Pick a time to continue'}</button>
+      <button className="btn" disabled={!ready} onClick={pay}>
+        {busy ? <><span className="spin" />Processing…</> : q ? `Pay ${inr(q.total)}` : 'Pick a time to continue'}
+      </button>
       {msg && <p className="err" style={{ marginTop: 8 }}>{msg}</p>}
 
       <RequestForms />
