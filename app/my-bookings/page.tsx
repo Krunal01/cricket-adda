@@ -37,6 +37,64 @@ export default function MyBookings() {
     }
   };
 
+  const downloadSlip = (b: any) => {
+    if (!b?.code) return;
+    const hour = Number(
+      new Date(b.start_at).toLocaleString('en-GB', {
+        hour: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Kolkata',
+      })
+    );
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 460;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#07140d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = '#9ce800';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+    ctx.fillStyle = '#9ce800';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('Cricket Adda Turf', 48, 72);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('Booking Confirmed', 48, 128);
+
+    ctx.fillStyle = '#c5d6cb';
+    ctx.font = '22px sans-serif';
+    const timeText = range(hour < 6 ? hour + 24 : hour, b.duration_hours);
+    ctx.fillText(`${b.sports?.name || 'Slot'} · ${b.business_date} · ${timeText}`, 48, 174);
+    ctx.fillText(`Amount Paid: ${inr(b.amount)}`, 48, 210);
+
+    ctx.fillStyle = '#0f2619';
+    ctx.fillRect(48, 245, canvas.width - 96, 110);
+    ctx.strokeStyle = '#2d5a3f';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(48, 245, canvas.width - 96, 110);
+
+    ctx.fillStyle = '#9ce800';
+    ctx.font = 'bold 54px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.code, canvas.width / 2, 318);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9fb3a7';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Show this code at the turf. It works once.', 48, 405);
+
+    const link = document.createElement('a');
+    link.download = `cricket-adda-${b.code}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
+
   return (
     <div className="wrap">
       <div className="top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -81,12 +139,7 @@ export default function MyBookings() {
               const isConfirmed = b.status === 'confirmed' || b.status === 'used';
 
               return (
-                <a
-                  className="card"
-                  key={b.id}
-                  href={`/booking/${b.id}`}
-                  style={{ display: 'block', marginTop: 10, textDecoration: 'none', color: 'inherit' }}
-                >
+                <div className="card" key={b.id} style={{ marginTop: 10 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <b>{b.sports?.name || 'Slot'} · {b.business_date}</b>
                     <span className="tag">{b.status}</span>
@@ -95,14 +148,19 @@ export default function MyBookings() {
                     {timeText} · {inr(b.amount)}
                   </p>
                   {isConfirmed && b.code && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
                       <span style={{ fontFamily: 'monospace', fontSize: 18, fontWeight: 700, color: 'var(--lime)' }}>
                         {b.code}
                       </span>
-                      <span className="btn sm alt">View / Download slip</span>
+                      <div className="row" style={{ gap: 8 }}>
+                        <a className="btn sm alt" href={`/booking/${b.id}`}>View</a>
+                        <button type="button" className="btn sm alt" onClick={() => downloadSlip(b)}>
+                          Download slip
+                        </button>
+                      </div>
                     </div>
                   )}
-                </a>
+                </div>
               );
             })
           )}
