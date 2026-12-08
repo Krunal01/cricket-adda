@@ -36,7 +36,9 @@ export default function RequestForms() {
           <input type="number" placeholder="People" value={f.guests || ''} onChange={set('guests')} />
         </div>
         <input placeholder="Anything else we should know?" value={f.notes || ''} onChange={set('notes')} />
-        <button className="btn" disabled={busy} onClick={() => send('event')}>Send event request</button>
+        <button className="btn" disabled={busy} onClick={() => send('event')}>
+          {busy ? <><span className="spin" />Sending…</> : 'Send event request'}
+        </button>
       </details>
 
       <h2>Different time?</h2>
@@ -49,7 +51,9 @@ export default function RequestForms() {
         {who}
         <input type="date" min={todayIST()} value={f.date || ''} onChange={set('date')} />
         <select value={f.start} onChange={set('start')}>{DAY_HOURS.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}</select>
-        <button className="btn alt" disabled={busy} onClick={() => send('time')}>Send request</button>
+        <button className="btn alt" disabled={busy} onClick={() => send('time')}>
+          {busy ? <><span className="spin" />Sending…</> : 'Send request'}
+        </button>
       </details>
       {msg && <p className="err" style={{ marginTop: 8 }}>{msg}</p>}
     </>
