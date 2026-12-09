@@ -1,7 +1,7 @@
 export default function Footer() {
   return (
     <div className="foot">
-      <b>Cricket Adda</b>
+      <b>Cricket Adda Turf</b>
       <p>Opp. Kosamba Talav, Station Road, Juna Kosamba<br />Open every day, 6 PM to 1 AM · <a href="/policies" style={{ textDecoration: 'underline' }}>Services &amp; Policies</a></p>
       <div className="row foot-actions">
         <a className="btn sm" href="tel:+917016192993">Call 7016192993</a>
@@ -20,6 +20,9 @@ export default function Footer() {
           </a>
         </div>
       </div>
+      <p className="mute" style={{ fontSize: 12, marginTop: 14, marginBottom: 0 }}>
+        © 2026 Cricket Adda Turf • Operated by Darsot Developers, Kosamba, Gujarat. <br /> All rights reserved.
+      </p>
     </div>
   );
 }
